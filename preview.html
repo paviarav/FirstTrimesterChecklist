@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Trimester Checklist - Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: #f2f2f7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background: #f2f2f7;
+            border-radius: 50px;
+            border: 12px solid #1c1c1e;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .notch {
+            width: 160px;
+            height: 34px;
+            background: #1c1c1e;
+            border-radius: 0 0 20px 20px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+        .screen {
+            flex: 1;
+            overflow-y: auto;
+            padding-top: 60px;
+            padding-bottom: 90px;
+        }
+        .header {
+            background: #f2f2f7;
+            padding: 10px 20px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .header h1 {
+            font-size: 34px;
+            font-weight: 700;
+            color: #000;
+        }
+        .reset-btn {
+            color: #ff2d55;
+            font-size: 17px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .content {
+            padding: 0 16px 20px;
+        }
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 83px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            border-top: 0.5px solid #c6c6c8;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding-top: 8px;
+            z-index: 100;
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 20px;
+        }
+        .tab-item svg {
+            width: 28px;
+            height: 28px;
+        }
+        .tab-item span {
+            font-size: 10px;
+            font-weight: 500;
+        }
+        .tab-item.active svg {
+            fill: #ff2d55;
+        }
+        .tab-item.active span {
+            color: #ff2d55;
+        }
+        .tab-item:not(.active) svg {
+            fill: #8e8e93;
+        }
+        .tab-item:not(.active) span {
+            color: #8e8e93;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .progress-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .progress-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .progress-date {
+            font-size: 15px;
+            color: #8e8e93;
+            margin-top: 4px;
+        }
+        .progress-count {
+            font-size: 15px;
+            color: #8e8e93;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #e5e5ea;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #ff2d55, #ff9500);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .section {
+            margin-bottom: 24px;
+        }
+        .section-header {
+            font-size: 13px;
+            font-weight: 600;
+            color: #8e8e93;
+            padding: 0 4px 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .section-header span {
+            font-weight: 400;
+            text-transform: none;
+        }
+        .checklist-item {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+        .checklist-item:active {
+            transform: scale(0.98);
+        }
+        .checkbox {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #c7c7cc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .checkbox.checked {
+            background: #34c759;
+            border-color: #34c759;
+        }
+        .checkbox svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: #fff;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .checkbox.checked svg {
+            opacity: 1;
+        }
+        .item-content {
+            flex: 1;
+        }
+        .item-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .item-title {
+            font-size: 17px;
+            font-weight: 500;
+            color: #000;
+            transition: all 0.2s ease;
+        }
+        .item-title.completed {
+            color: #8e8e93;
+            text-decoration: line-through;
+        }
+        .tag {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .tag.added, .tag.updated {
+            color: #ff9500;
+            background: rgba(255, 149, 0, 0.15);
+        }
+        .tag.avoid {
+            color: #ff3b30;
+            background: rgba(255, 59, 48, 0.15);
+        }
+        .item-subtitle {
+            font-size: 15px;
+            color: #8e8e93;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+        .footer {
+            text-align: center;
+            font-size: 13px;
+            color: #8e8e93;
+            padding: 8px 16px 20px;
+        }
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            flex: 1;
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 13px;
+            color: #8e8e93;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .stat-value.orange { color: #ff9500; }
+        .stat-value.green { color: #34c759; }
+        .stat-value.blue { color: #007aff; }
+        .stat-unit {
+            font-size: 11px;
+            color: #8e8e93;
+            margin-top: 4px;
+        }
+        .chart-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .chart-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 140px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        .chart-bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .chart-bar-bg {
+            width: 24px;
+            height: 120px;
+            background: #e5e5ea;
+            border-radius: 4px;
+            display: flex;
+            align-items: flex-end;
+        }
+        .chart-bar {
+            width: 100%;
+            border-radius: 4px;
+            transition: height 0.3s ease;
+        }
+        .chart-bar.green { background: linear-gradient(to top, rgba(52,199,89,0.7), #34c759); }
+        .chart-bar.orange { background: linear-gradient(to top, rgba(255,149,0,0.7), #ff9500); }
+        .chart-bar.red { background: linear-gradient(to top, rgba(255,59,48,0.7), #ff3b30); }
+        .chart-day {
+            font-size: 11px;
+            color: #8e8e93;
+        }
+        .legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #8e8e93;
+        }
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .legend-dot.green { background: #34c759; }
+        .legend-dot.orange { background: #ff9500; }
+        .legend-dot.red { background: #ff3b30; }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="notch"></div>
+
+        <div class="screen" id="todayScreen">
+            <div class="tab-content active" id="todayTab">
+                <div class="header">
+                    <h1>Today</h1>
+                    <button class="reset-btn" onclick="resetAll()">Reset</button>
+                </div>
+                <div class="content">
+                    <div class="progress-card">
+                        <div class="progress-header">
+                            <div>
+                                <h2>Daily Checklist</h2>
+                                <div class="progress-date" id="todayDate"></div>
+                            </div>
+                            <span class="progress-count" id="progressCount">0/17</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">SUPPLEMENT</div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">Take prenatal vitamin</span>
+                                </div>
+                                <div class="item-subtitle">2 tablets with food</div>
+                            </div>
+                        </div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">DHA supplement or fatty fish today</span>
+                                    <span class="tag added">ADDED</span>
+                                </div>
+                                <div class="item-subtitle">Mayo Clinic flags omega-3s for brain & eye development — not in your prenatal</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">CALCIUM <span>— 1,000 mg/day</span></div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">3 servings dairy or equivalent</span>
+                                </div>
+                                <div class="item-subtitle">yogurt, milk, paneer, fortified plant milk — largest gap in your prenatal</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">PROTEIN <span>— 71 g/day</span></div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">Protein at every meal</span>
+                                    <span class="tag updated">UPDATED</span>
+                                </div>
+                                <div class="item-subtitle">lean meat, poultry, fish, eggs, dal, paneer, Greek yogurt</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">IRON <span>— 27 mg/day (prenatal covers 18 mg)</span></div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">Iron-rich food at one meal</span>
+                                </div>
+                                <div class="item-subtitle">lentils, spinach, fortified cereal, lean meat</div>
+                            </div>
+                        </div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">Pair with vitamin C to boost absorption</span>
+                                </div>
+                                <div class="item-subtitle">lemon on dal/greens, citrus, berries, bell peppers</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">FOLATE & B VITAMINS <span>— well covered by prenatal</span></div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">Dark leafy greens</span>
+                                </div>
+                                <div class="item-subtitle">spinach, methi, kale — folate + iron + calcium</div>
+                            </div>
+                        </div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">Whole grains or fortified cereal</span>
+                                </div>
+                                <div class="item-subtitle">brown rice, oats, fortified bread — B vitamins + fiber</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">VITAMIN C & PRODUCE</div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">2–3 servings fruit</span>
+                                </div>
+                                <div class="item-subtitle">citrus, berries, melon — bone & gum development for baby</div>
+                            </div>
+                        </div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">Cruciferous vegetable</span>
+                                </div>
+                                <div class="item-subtitle">broccoli, cauliflower, cabbage — vitamin C + calcium</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">HYDRATION</div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">8–10 glasses water</span>
+                                </div>
+                                <div class="item-subtitle">needs increase in pregnancy; aids with constipation common in 1st trimester</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-header">MOVEMENT</div>
+                        <div class="checklist-item" onclick="toggleItem(this)">
+                            <div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div class="item-content">
+                                <div class="item-title-row">
+                                    <span class="item-title">20–30 min gentle movement</span>
+                                </div>
+                                <div class="item-subtitle">walking is ideal; avoid high-impact, contact sports, or lying flat for long periods</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="footer">
+                        Based on Mayo Clinic pregnancy nutrition guidance
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="progressTab">
+                <div class="header">
+                    <h1>Progress</h1>
+                </div>
+                <div class="content">
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-label">Streak</div>
+                            <div class="stat-value orange" id="streakValue">0</div>
+                            <div class="stat-unit">days</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Best Day</div>
+                            <div class="stat-value green" id="bestValue">0</div>
+                            <div class="stat-unit">of 17</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Average</div>
+                            <div class="stat-value blue" id="avgValue">0</div>
+                            <div class="stat-unit">daily</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-title" id="monthTitle"></div>
+                        <div class="chart-container" id="chartContainer"></div>
+                        <div class="legend">
+                            <div class="legend-item"><div class="legend-dot green"></div>Great (15+)</div>
+                            <div class="legend-item"><div class="legend-dot orange"></div>Good (8-14)</div>
+                            <div class="legend-item"><div class="legend-dot red"></div>Low (&lt;8)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <button class="tab-item active" onclick="switchTab('today')">
+                <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span>Today</span>
+            </button>
+            <button class="tab-item" onclick="switchTab('progress')">
+                <svg viewBox="0 0 24 24"><path d="M3 3v18h18M9 17V9m4 8v-6m4 6V5"/></svg>
+                <span>Progress</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let dailyHistory = JSON.parse(localStorage.getItem('dailyHistory') || '{}');
+        const totalItems = 12;
+
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        function formatToday() {
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            return new Date().toLocaleDateString('en-US', options);
+        }
+
+        function getMonthName() {
+            const options = { month: 'long', year: 'numeric' };
+            return new Date().toLocaleDateString('en-US', options);
+        }
+
+        function updateProgress() {
+            const items = document.querySelectorAll('#todayTab .checklist-item');
+            const checked = document.querySelectorAll('#todayTab .checkbox.checked').length;
+            document.getElementById('progressCount').textContent = `${checked}/${totalItems}`;
+            document.getElementById('progressFill').style.width = `${(checked / totalItems) * 100}%`;
+
+            dailyHistory[getTodayKey()] = checked;
+            localStorage.setItem('dailyHistory', JSON.stringify(dailyHistory));
+            updateStats();
+        }
+
+        function toggleItem(item) {
+            const checkbox = item.querySelector('.checkbox');
+            const title = item.querySelector('.item-title');
+            checkbox.classList.toggle('checked');
+            title.classList.toggle('completed');
+            updateProgress();
+        }
+
+        function resetAll() {
+            document.querySelectorAll('#todayTab .checkbox').forEach(cb => cb.classList.remove('checked'));
+            document.querySelectorAll('#todayTab .item-title').forEach(t => t.classList.remove('completed'));
+            updateProgress();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            if (tab === 'today') {
+                document.querySelector('.tab-item:first-child').classList.add('active');
+                document.getElementById('todayTab').classList.add('active');
+            } else {
+                document.querySelector('.tab-item:last-child').classList.add('active');
+                document.getElementById('progressTab').classList.add('active');
+                updateChart();
+            }
+        }
+
+        function updateStats() {
+            const today = new Date();
+            let streak = 0;
+            let d = new Date(today);
+
+            while (true) {
+                const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                if (dailyHistory[key] && dailyHistory[key] > 0) {
+                    streak++;
+                    d.setDate(d.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+
+            const values = Object.values(dailyHistory);
+            const best = values.length > 0 ? Math.max(...values) : 0;
+            const avg = values.length > 0 ? (values.reduce((a,b) => a+b, 0) / values.length).toFixed(1) : '0';
+
+            document.getElementById('streakValue').textContent = streak;
+            document.getElementById('bestValue').textContent = best;
+            document.getElementById('avgValue').textContent = avg;
+        }
+
+        function updateChart() {
+            const container = document.getElementById('chartContainer');
+            container.innerHTML = '';
+
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const currentDay = today.getDate();
+
+            for (let day = 1; day <= currentDay; day++) {
+                const key = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                const count = dailyHistory[key] || 0;
+                const height = (count / totalItems) * 120;
+
+                let colorClass = 'red';
+                if (count >= 15) colorClass = 'green';
+                else if (count >= 8) colorClass = 'orange';
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'chart-bar-wrapper';
+                wrapper.innerHTML = `
+                    <div class="chart-bar-bg">
+                        <div class="chart-bar ${count > 0 ? colorClass : ''}" style="height: ${height}px"></div>
+                    </div>
+                    <div class="chart-day">${day}</div>
+                `;
+                container.appendChild(wrapper);
+            }
+        }
+
+        document.getElementById('todayDate').textContent = formatToday();
+        document.getElementById('monthTitle').textContent = getMonthName();
+        updateProgress();
+        updateStats();
+    </script>
+</body>
+</html>
